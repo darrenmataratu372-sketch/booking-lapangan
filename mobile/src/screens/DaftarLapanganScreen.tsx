@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Image,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -12,12 +11,40 @@ import {
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import api from "../api/client";
+import OptimizedImage from "../components/OptimizedImage";
 import { Lapangan } from "../types";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
 import { rupiah } from "../utils/format";
 
 type Props = NativeStackScreenProps<AppStackParamList, "DaftarLapangan">;
+
+type KartuProps = {
+  item: Lapangan;
+  onPilih: (id: number) => void;
+};
+
+const KartuLapangan = memo(function KartuLapangan({
+  item,
+  onPilih,
+}: KartuProps) {
+  return (
+    <Pressable style={styles.kartu} onPress={() => onPilih(item.id)}>
+      {item.foto_url ? (
+        <OptimizedImage uri={item.foto_url} style={styles.foto} />
+      ) : (
+        <View style={[styles.foto, styles.fotoKosong]}>
+          <Text style={styles.info}>Tidak ada foto</Text>
+        </View>
+      )}
+      <View style={styles.isi}>
+        <Text style={styles.nama}>{item.nama}</Text>
+        <Text style={styles.jenis}>{item.jenis}</Text>
+        <Text style={styles.harga}>{rupiah(item.harga_per_jam)} / jam</Text>
+      </View>
+    </Pressable>
+  );
+});
 
 export default function DaftarLapanganScreen({ navigation }: Props) {
   const [data, setData] = useState<Lapangan[]>([]);
@@ -37,11 +64,25 @@ export default function DaftarLapanganScreen({ navigation }: Props) {
     muat().finally(() => setLoading(false));
   }, [muat]);
 
-  const onRefresh = async () => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await muat();
     setRefreshing(false);
-  };
+  }, [muat]);
+
+  const onPilih = useCallback(
+    (id: number) => navigation.navigate("DetailLapangan", { id }),
+    [navigation],
+  );
+
+  const keyExtractor = useCallback((item: Lapangan) => String(item.id), []);
+
+  const renderItem = useCallback(
+    ({ item }: { item: Lapangan }) => (
+      <KartuLapangan item={item} onPilih={onPilih} />
+    ),
+    [onPilih],
+  );
 
   if (loading) {
     return (
@@ -55,7 +96,8 @@ export default function DaftarLapanganScreen({ navigation }: Props) {
   return (
     <FlatList
       data={data}
-      keyExtractor={(item) => String(item.id)}
+      keyExtractor={keyExtractor}
+      renderItem={renderItem}
       contentContainerStyle={styles.list}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -63,25 +105,6 @@ export default function DaftarLapanganScreen({ navigation }: Props) {
       ListEmptyComponent={
         <Text style={styles.kosong}>Belum ada lapangan tersedia</Text>
       }
-      renderItem={({ item }) => (
-        <Pressable
-          style={styles.kartu}
-          onPress={() => navigation.navigate("DetailLapangan", { id: item.id })}
-        >
-          {item.foto_url ? (
-            <Image source={{ uri: item.foto_url }} style={styles.foto} />
-          ) : (
-            <View style={[styles.foto, styles.fotoKosong]}>
-              <Text style={styles.info}>Tidak ada foto</Text>
-            </View>
-          )}
-          <View style={styles.isi}>
-            <Text style={styles.nama}>{item.nama}</Text>
-            <Text style={styles.jenis}>{item.jenis}</Text>
-            <Text style={styles.harga}>{rupiah(item.harga_per_jam)} / jam</Text>
-          </View>
-        </Pressable>
-      )}
     />
   );
 }
