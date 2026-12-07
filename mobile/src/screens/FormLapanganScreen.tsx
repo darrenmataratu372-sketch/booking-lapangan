@@ -1,19 +1,19 @@
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import api from "../api/client";
+import Field from "../components/Field";
+import Button from "../components/Button";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
+import { colors, radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "FormLapangan">;
 
@@ -72,40 +72,51 @@ export default function FormLapanganScreen({ route, navigation }: Props) {
 
   return (
     <ScrollView
+      style={styles.layar}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.label}>Nama lapangan</Text>
-      <TextInput
-        style={styles.input}
+      <View style={styles.kepala}>
+        <Text style={styles.penanda}>
+          {mengubah ? "Ubah lapangan" : "Lapangan baru"}
+        </Text>
+        <Text style={styles.judul}>
+          {mengubah ? lap!.nama : "Tambah lapangan"}
+        </Text>
+      </View>
+
+      <Field
+        label="Nama lapangan"
         value={nama}
         onChangeText={setNama}
         placeholder="Contoh: Futsal A"
         editable={!loading}
       />
 
-      <Text style={styles.label}>Jenis</Text>
-      <TextInput
-        style={styles.input}
-        value={jenis}
-        onChangeText={setJenis}
-        placeholder="Contoh: Futsal, Badminton"
-        editable={!loading}
-      />
+      <View style={styles.dua}>
+        <View style={styles.separuh}>
+          <Field
+            label="Jenis"
+            value={jenis}
+            onChangeText={setJenis}
+            placeholder="Futsal"
+            editable={!loading}
+          />
+        </View>
+        <View style={styles.separuh}>
+          <Field
+            label="Harga / jam (Rp)"
+            value={harga}
+            onChangeText={setHarga}
+            placeholder="100000"
+            keyboardType="number-pad"
+            editable={!loading}
+          />
+        </View>
+      </View>
 
-      <Text style={styles.label}>Harga per jam (Rp)</Text>
-      <TextInput
-        style={styles.input}
-        value={harga}
-        onChangeText={setHarga}
-        placeholder="100000"
-        keyboardType="number-pad"
-        editable={!loading}
-      />
-
-      <Text style={styles.label}>Deskripsi (opsional)</Text>
-      <TextInput
-        style={[styles.input, styles.inputBesar]}
+      <Field
+        label="Deskripsi (opsional)"
         value={deskripsi}
         onChangeText={setDeskripsi}
         placeholder="Contoh: Lapangan sintetis, ada kamar mandi"
@@ -113,66 +124,79 @@ export default function FormLapanganScreen({ route, navigation }: Props) {
         editable={!loading}
       />
 
-      <Text style={styles.label}>Link foto (opsional)</Text>
-      <TextInput
-        style={styles.input}
+      <Field
+        label="Link foto (opsional)"
         value={fotoUrl}
         onChangeText={setFotoUrl}
         placeholder="https://..."
         autoCapitalize="none"
+        autoCorrect={false}
         keyboardType="url"
         editable={!loading}
       />
 
-      <View style={styles.barisSwitch}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.label}>Lapangan aktif</Text>
+      <View style={styles.kartuSwitch}>
+        <View style={styles.switchTeks}>
+          <Text style={styles.switchJudul}>Lapangan aktif</Text>
           <Text style={styles.petunjuk}>
             Nonaktif = tidak tampil bagi pengguna dan tidak bisa dibooking
           </Text>
         </View>
-        <Switch value={aktif} onValueChange={setAktif} disabled={loading} />
+        <Switch
+          value={aktif}
+          onValueChange={setAktif}
+          disabled={loading}
+          trackColor={{ false: colors.line, true: colors.primarySoft }}
+          thumbColor={aktif ? colors.primary : "#FFFFFF"}
+        />
       </View>
 
-      <Pressable
-        style={[styles.tombol, loading && styles.tombolMati]}
+      <Button
+        title={mengubah ? "Simpan perubahan" : "Tambah lapangan"}
         onPress={onSimpan}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.tombolTeks}>
-            {mengubah ? "Simpan perubahan" : "Tambah lapangan"}
-          </Text>
-        )}
-      </Pressable>
+        loading={loading}
+      />
       {loading && <Text style={styles.info}>Menghubungkan ke server...</Text>}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, backgroundColor: "#fff", flexGrow: 1 },
-  label: { fontWeight: "600", marginTop: 12, marginBottom: 6 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
+  layar: { flex: 1, backgroundColor: colors.bg },
+  container: { padding: space.xl, paddingBottom: 48, flexGrow: 1 },
+  kepala: { marginBottom: space.xl },
+  penanda: {
+    ...type.label,
+    color: colors.primary,
+    textTransform: "uppercase",
+    marginBottom: space.sm,
   },
-  inputBesar: { minHeight: 80, textAlignVertical: "top" },
-  petunjuk: { fontSize: 12, color: "#666" },
-  barisSwitch: { flexDirection: "row", alignItems: "center", marginTop: 8 },
-  tombol: {
-    backgroundColor: "#1e88e5",
-    padding: 14,
-    borderRadius: 8,
+  judul: { ...type.display, color: colors.ink },
+  dua: { flexDirection: "row", gap: space.md },
+  separuh: { flex: 1 },
+  kartuSwitch: {
+    flexDirection: "row",
     alignItems: "center",
-    marginTop: 24,
+    padding: space.lg,
+    marginBottom: space.xl,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
-  tombolMati: { opacity: 0.7 },
-  tombolTeks: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  info: { textAlign: "center", color: "#666", marginTop: 12 },
+  switchTeks: { flex: 1, marginRight: space.md },
+  switchJudul: { ...type.body, fontWeight: "600", color: colors.ink },
+  petunjuk: {
+    ...type.caption,
+    fontSize: 12,
+    color: colors.inkMuted,
+    marginTop: 2,
+    lineHeight: 17,
+  },
+  info: {
+    ...type.caption,
+    color: colors.inkSoft,
+    textAlign: "center",
+    marginTop: space.lg,
+  },
 });

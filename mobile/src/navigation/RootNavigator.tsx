@@ -5,7 +5,10 @@ import {
   Text,
   View,
 } from "react-native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import {
+  NativeStackNavigationOptions,
+  createNativeStackNavigator,
+} from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
 import { AppStackParamList, AuthStackParamList } from "./types";
 import LoginScreen from "../screens/LoginScreen";
@@ -19,9 +22,38 @@ import PemilikHomeScreen from "../screens/PemilikHomeScreen";
 import KelolaLapanganScreen from "../screens/KelolaLapanganScreen";
 import FormLapanganScreen from "../screens/FormLapanganScreen";
 import BookingMasukScreen from "../screens/BookingMasukScreen";
+import { colors, space, type } from "../theme";
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const AppStack = createNativeStackNavigator<AppStackParamList>();
+
+// Header bersih: judul kosong karena tiap layar sudah punya judul besar sendiri
+const gayaHeader: NativeStackNavigationOptions = {
+  title: "",
+  headerShadowVisible: false,
+  headerStyle: { backgroundColor: colors.bg },
+  headerTintColor: colors.ink,
+  headerTitleStyle: { fontWeight: "700", fontSize: 17, color: colors.ink },
+  contentStyle: { backgroundColor: colors.bg },
+};
+
+function HeaderTombol({
+  teks,
+  onPress,
+}: {
+  teks: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => pressed && styles.tekan}
+    >
+      <Text style={styles.headerTombol}>{teks}</Text>
+    </Pressable>
+  );
+}
 
 export default function RootNavigator() {
   const { user, loading } = useAuth();
@@ -30,7 +62,7 @@ export default function RootNavigator() {
   if (loading) {
     return (
       <View style={styles.tengah}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.teks}>Menghubungkan ke server...</Text>
       </View>
     );
@@ -38,17 +70,13 @@ export default function RootNavigator() {
 
   if (!user) {
     return (
-      <AuthStack.Navigator>
+      <AuthStack.Navigator screenOptions={gayaHeader}>
         <AuthStack.Screen
           name="Login"
           component={LoginScreen}
           options={{ headerShown: false }}
         />
-        <AuthStack.Screen
-          name="Register"
-          component={RegisterScreen}
-          options={{ title: "Daftar Akun" }}
-        />
+        <AuthStack.Screen name="Register" component={RegisterScreen} />
       </AuthStack.Navigator>
     );
   }
@@ -56,16 +84,16 @@ export default function RootNavigator() {
   // Navigasi untuk pemilik
   if (user.role === "pemilik") {
     return (
-      <AppStack.Navigator>
+      <AppStack.Navigator screenOptions={gayaHeader}>
         <AppStack.Screen
           name="PemilikHome"
           component={PemilikHomeScreen}
           options={({ navigation }) => ({
-            title: "Beranda Pemilik",
             headerRight: () => (
-              <Pressable onPress={() => navigation.navigate("Profil")}>
-                <Text style={styles.headerTombol}>Profil</Text>
-              </Pressable>
+              <HeaderTombol
+                teks="Profil"
+                onPress={() => navigation.navigate("Profil")}
+              />
             ),
           })}
         />
@@ -73,84 +101,63 @@ export default function RootNavigator() {
           name="KelolaLapangan"
           component={KelolaLapanganScreen}
           options={({ navigation }) => ({
-            title: "Kelola Lapangan",
             headerRight: () => (
-              <Pressable
+              <HeaderTombol
+                teks="Tambah"
                 onPress={() => navigation.navigate("FormLapangan", {})}
-              >
-                <Text style={styles.headerTombol}>Tambah</Text>
-              </Pressable>
+              />
             ),
           })}
         />
-        <AppStack.Screen
-          name="FormLapangan"
-          component={FormLapanganScreen}
-          options={({ route }) => ({
-            title: route.params?.lapangan ? "Ubah Lapangan" : "Tambah Lapangan",
-          })}
-        />
+        <AppStack.Screen name="FormLapangan" component={FormLapanganScreen} />
         <AppStack.Screen
           name="BookingMasuk"
           component={BookingMasukScreen}
           options={{ title: "Booking Masuk" }}
         />
-        <AppStack.Screen
-          name="Profil"
-          component={ProfilScreen}
-          options={{ title: "Profil" }}
-        />
+        <AppStack.Screen name="Profil" component={ProfilScreen} />
       </AppStack.Navigator>
     );
   }
 
   // Navigasi untuk pengguna
   return (
-    <AppStack.Navigator>
+    <AppStack.Navigator screenOptions={gayaHeader}>
       <AppStack.Screen
         name="DaftarLapangan"
         component={DaftarLapanganScreen}
         options={({ navigation }) => ({
-          title: "Daftar Lapangan",
           headerRight: () => (
             <View style={styles.headerKanan}>
-              <Pressable onPress={() => navigation.navigate("Riwayat")}>
-                <Text style={styles.headerTombol}>Riwayat</Text>
-              </Pressable>
-              <Pressable onPress={() => navigation.navigate("Profil")}>
-                <Text style={styles.headerTombol}>Profil</Text>
-              </Pressable>
+              <HeaderTombol
+                teks="Riwayat"
+                onPress={() => navigation.navigate("Riwayat")}
+              />
+              <HeaderTombol
+                teks="Profil"
+                onPress={() => navigation.navigate("Profil")}
+              />
             </View>
           ),
         })}
       />
-      <AppStack.Screen
-        name="DetailLapangan"
-        component={DetailLapanganScreen}
-        options={{ title: "Detail Lapangan" }}
-      />
-      <AppStack.Screen
-        name="FormBooking"
-        component={FormBookingScreen}
-        options={{ title: "Form Booking" }}
-      />
-      <AppStack.Screen
-        name="Riwayat"
-        component={RiwayatScreen}
-        options={{ title: "Riwayat Booking" }}
-      />
-      <AppStack.Screen
-        name="Profil"
-        component={ProfilScreen}
-        options={{ title: "Profil" }}
-      />
+      <AppStack.Screen name="DetailLapangan" component={DetailLapanganScreen} />
+      <AppStack.Screen name="FormBooking" component={FormBookingScreen} />
+      <AppStack.Screen name="Riwayat" component={RiwayatScreen} />
+      <AppStack.Screen name="Profil" component={ProfilScreen} />
     </AppStack.Navigator>
   );
 }
 
 const styles = StyleSheet.create({
-  tengah: { flex: 1, alignItems: "center", justifyContent: "center" },
-  teks: { marginTop: 12, color: "#666" },
-  headerKanan: { flexDirection: "row", gap: 16 },
-  headerTombol: { color: "#1e88e5", fontSize: 16, fontWeight: "600" },
+  tengah: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bg,
+  },
+  teks: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
+  headerKanan: { flexDirection: "row", gap: space.xl },
+  headerTombol: { color: colors.primary, fontSize: 15, fontWeight: "700" },
+  tekan: { opacity: 0.6 },
 });

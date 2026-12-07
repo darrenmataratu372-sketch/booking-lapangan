@@ -166,3 +166,81 @@ exports.hapus = async (req, res) => {
   await pool.execute("DELETE FROM lapangan WHERE id = ?", [id]);
   res.json({ message: "Lapangan berhasil dihapus" });
 };
+
+// ---- Foto lapangan: disimpan di database sebagai data URI base64 ----
+const FORMAT_FOTO = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/;
+const MAKS_FOTO = 2 * 1024 * 1024; // batas panjang teks base64 (sekitar 1,5 MB gambar)
+
+function alamatFoto(req, id) {
+  const proto = req.get("x-forwarded-proto") || req.protocol;
+  // ?v=... berubah setiap foto diganti, supaya cache aplikasi ikut diperbarui
+  return `${proto}://${req.get("host")}/api/lapangan/${id}/foto?v=${Date.now()}`;
+}
+
+// PUT /api/lapangan/:id/foto  (pemilik)
+//  body: { "gambar": "data:image/jpeg;base64,..." }  -> simpan/ganti foto
+//  body: { "gambar": null }                           -> hapus foto
+exports.simpanFoto = async (req, res) => {
+  const id = parseId(req.params.id);
+  const { gambar } = req.body;
+
+  const [lap] = await pool.execute("SELECT id FROM lapangan WHERE id = ?", [
+    id,
+  ]);
+  if (!lap.length) throw new HttpError(404, "Lapangan tidak ditemukan");
+
+  if (gambar === null) {
+    await pool.execute(
+      "UPDATE lapangan SET foto_data = NULL, foto_url = NULL WHERE id = ?",
+      [id],
+    );
+  } else {
+    if (typeof gambar !== "string") {
+      throw new HttpError(
+        400,
+        "Field 'gambar' wajib berupa data URI gambar atau null",
+      );
+    }
+    if (gambar.length > MAKS_FOTO) {
+      throw new HttpError(
+        413,
+        "Ukuran foto terlalu besar (maksimal sekitar 1,5 MB)",
+      );
+    }
+    if (!FORMAT_FOTO.test(gambar)) {
+      throw new HttpError(
+        400,
+        "Format foto harus JPEG, PNG, atau WebP (data URI base64)",
+      );
+    }
+    await pool.execute(
+      "UPDATE lapangan SET foto_data = ?, foto_url = ? WHERE id = ?",
+      [gambar, alamatFoto(req, id), id],
+    );
+  }
+
+  const [rows] = await pool.execute(
+    `SELECT ${KOLOM} FROM lapangan WHERE id = ?`,
+    [id],
+  );
+  res.json({
+    message:
+      gambar === null ? "Foto berhasil dihapus" : "Foto berhasil disimpan",
+    data: rows[0],
+  });
+};
+
+// GET /api/lapangan/:id/foto  (publik, tanpa login, supaya bisa dimuat langsung oleh komponen gambar)
+exports.tampilFoto = async (req, res) => {
+  const id = parseId(req.params.id);
+  const [rows] = await pool.execute(
+    "SELECT foto_data FROM lapangan WHERE id = ?",
+    [id],
+  );
+  const cocok = rows[0]?.foto_data ? FORMAT_FOTO.exec(rows[0].foto_data) : null;
+  if (!cocok) throw new HttpError(404, "Foto tidak ditemukan");
+
+  res.set("Content-Type", `image/${cocok[1]}`);
+  res.set("Cache-Control", "public, max-age=31536000, immutable");
+  res.send(Buffer.from(cocok[2], "base64"));
+};

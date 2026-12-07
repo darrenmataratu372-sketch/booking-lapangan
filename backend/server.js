@@ -11,7 +11,7 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "3mb" }));
 
 // Tanpa login. Dipakai untuk membangunkan server Render + mengecek koneksi database.
 app.get("/api/health", async (req, res) => {

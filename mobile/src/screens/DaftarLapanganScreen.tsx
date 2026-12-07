@@ -16,6 +16,7 @@ import { Lapangan } from "../types";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
 import { rupiah } from "../utils/format";
+import { colors, radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "DaftarLapangan">;
 
@@ -29,18 +30,30 @@ const KartuLapangan = memo(function KartuLapangan({
   onPilih,
 }: KartuProps) {
   return (
-    <Pressable style={styles.kartu} onPress={() => onPilih(item.id)}>
-      {item.foto_url ? (
-        <OptimizedImage uri={item.foto_url} style={styles.foto} />
-      ) : (
-        <View style={[styles.foto, styles.fotoKosong]}>
-          <Text style={styles.info}>Tidak ada foto</Text>
+    <Pressable
+      onPress={() => onPilih(item.id)}
+      style={({ pressed }) => [styles.kartu, pressed && styles.kartuTekan]}
+    >
+      <View>
+        {item.foto_url ? (
+          <OptimizedImage uri={item.foto_url} style={styles.foto} />
+        ) : (
+          <View style={[styles.foto, styles.fotoKosong]}>
+            <Text style={styles.fotoKosongTeks}>Belum ada foto</Text>
+          </View>
+        )}
+        <View style={styles.lencana}>
+          <Text style={styles.lencanaTeks}>{item.jenis}</Text>
         </View>
-      )}
+      </View>
       <View style={styles.isi}>
-        <Text style={styles.nama}>{item.nama}</Text>
-        <Text style={styles.jenis}>{item.jenis}</Text>
-        <Text style={styles.harga}>{rupiah(item.harga_per_jam)} / jam</Text>
+        <Text style={styles.nama} numberOfLines={1}>
+          {item.nama}
+        </Text>
+        <Text style={styles.harga}>
+          {rupiah(item.harga_per_jam)}
+          <Text style={styles.hargaSatuan}> / jam</Text>
+        </Text>
       </View>
     </Pressable>
   );
@@ -87,7 +100,7 @@ export default function DaftarLapanganScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.tengah}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.info}>Menghubungkan ke server...</Text>
       </View>
     );
@@ -95,12 +108,26 @@ export default function DaftarLapanganScreen({ navigation }: Props) {
 
   return (
     <FlatList
+      style={styles.layar}
       data={data}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       contentContainerStyle={styles.list}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          colors={[colors.primary]}
+          progressBackgroundColor={colors.surface}
+        />
+      }
+      ListHeaderComponent={
+        data.length > 0 ? (
+          <View style={styles.kepala}>
+            <Text style={styles.judul}>Pilih lapangan</Text>
+            <Text style={styles.sub}>{data.length} lapangan tersedia</Text>
+          </View>
+        ) : undefined
       }
       ListEmptyComponent={
         <Text style={styles.kosong}>Belum ada lapangan tersedia</Text>
@@ -110,29 +137,68 @@ export default function DaftarLapanganScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tengah: { flex: 1, alignItems: "center", justifyContent: "center" },
-  info: { marginTop: 8, color: "#666" },
-  list: { padding: 16 },
-  kosong: { textAlign: "center", color: "#666", marginTop: 40 },
-  kartu: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    marginBottom: 16,
-    overflow: "hidden",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
+  layar: { flex: 1, backgroundColor: colors.bg },
+  tengah: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bg,
   },
-  foto: { width: "100%", height: 160 },
+  info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
+  list: { padding: space.lg, paddingBottom: space.xxl },
+  kepala: { marginBottom: space.lg, marginTop: space.xs },
+  judul: { ...type.display, color: colors.ink },
+  sub: { ...type.body, color: colors.inkSoft, marginTop: space.xs },
+  kosong: {
+    ...type.body,
+    textAlign: "center",
+    color: colors.inkSoft,
+    marginTop: 60,
+  },
+  kartu: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginBottom: space.lg,
+    overflow: "hidden",
+  },
+  kartuTekan: { opacity: 0.92 },
+  foto: { width: "100%", height: 176 },
   fotoKosong: {
-    backgroundColor: "#e0e0e0",
+    backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
-  isi: { padding: 12 },
-  nama: { fontSize: 18, fontWeight: "bold" },
-  jenis: { color: "#666", marginTop: 2 },
-  harga: { color: "#1e88e5", fontWeight: "600", marginTop: 6 },
+  fotoKosongTeks: { ...type.caption, color: colors.inkSoft },
+  lencana: {
+    position: "absolute",
+    top: space.md,
+    left: space.md,
+    backgroundColor: "rgba(22, 33, 27, 0.72)",
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: 5,
+  },
+  lencanaTeks: {
+    ...type.label,
+    color: colors.onPrimary,
+    textTransform: "uppercase",
+  },
+  isi: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: space.lg,
+    paddingVertical: 14,
+  },
+  nama: {
+    ...type.title,
+    fontSize: 17,
+    color: colors.ink,
+    flex: 1,
+    marginRight: space.md,
+  },
+  harga: { ...type.body, fontWeight: "700", color: colors.primary },
+  hargaSatuan: { fontWeight: "400", color: colors.inkSoft },
 });

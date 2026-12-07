@@ -2,24 +2,28 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import api from "../api/client";
+import OptimizedImage from "../components/OptimizedImage";
+import Button from "../components/Button";
 import { JadwalLapangan, Lapangan } from "../types";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
 import { daftarTanggal, keTanggalString, pad2, rupiah } from "../utils/format";
+import { colors, radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "DetailLapangan">;
 
 export default function DetailLapanganScreen({ route, navigation }: Props) {
   const { id } = route.params;
+  const insets = useSafeAreaInsets();
   const tanggalList = useMemo(() => daftarTanggal(14), []);
 
   const [lapangan, setLapangan] = useState<Lapangan | null>(null);
@@ -120,223 +124,310 @@ export default function DetailLapanganScreen({ route, navigation }: Props) {
   if (loading || !lapangan) {
     return (
       <View style={styles.tengah}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.info}>Menghubungkan ke server...</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {lapangan.foto_url ? (
-        <Image source={{ uri: lapangan.foto_url }} style={styles.foto} />
-      ) : (
-        <View style={[styles.foto, styles.fotoKosong]}>
-          <Text style={styles.info}>Tidak ada foto</Text>
+    <View style={styles.layar}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View>
+          {lapangan.foto_url ? (
+            <OptimizedImage
+              uri={lapangan.foto_url}
+              style={styles.foto}
+              prioritas="high"
+            />
+          ) : (
+            <View style={[styles.foto, styles.fotoKosong]}>
+              <Text style={styles.info}>Belum ada foto</Text>
+            </View>
+          )}
+          <View style={styles.lencana}>
+            <Text style={styles.lencanaTeks}>{lapangan.jenis}</Text>
+          </View>
         </View>
-      )}
 
-      <View style={styles.isi}>
-        <Text style={styles.nama}>{lapangan.nama}</Text>
-        <Text style={styles.jenis}>{lapangan.jenis}</Text>
-        <Text style={styles.harga}>{rupiah(lapangan.harga_per_jam)} / jam</Text>
-        {!!lapangan.deskripsi && (
-          <Text style={styles.deskripsi}>{lapangan.deskripsi}</Text>
-        )}
+        <View style={styles.isi}>
+          <Text style={styles.nama}>{lapangan.nama}</Text>
+          <Text style={styles.harga}>
+            {rupiah(lapangan.harga_per_jam)}
+            <Text style={styles.hargaSatuan}> / jam</Text>
+          </Text>
+          {!!lapangan.deskripsi && (
+            <Text style={styles.deskripsi}>{lapangan.deskripsi}</Text>
+          )}
 
-        <Text style={styles.bagian}>Pilih tanggal</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {tanggalList.map((t) => (
-            <Pressable
-              key={t.nilai}
-              style={[styles.chip, tanggal === t.nilai && styles.chipAktif]}
-              onPress={() => setTanggal(t.nilai)}
-            >
-              <Text
-                style={[
-                  styles.chipHari,
-                  tanggal === t.nilai && styles.teksPutih,
-                ]}
-              >
-                {t.hari}
-              </Text>
-              <Text
-                style={[
-                  styles.chipTgl,
-                  tanggal === t.nilai && styles.teksPutih,
-                ]}
-              >
-                {t.tgl}
-              </Text>
-              <Text
-                style={[
-                  styles.chipHari,
-                  tanggal === t.nilai && styles.teksPutih,
-                ]}
-              >
-                {t.bulan}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-
-        <Text style={styles.bagian}>Pilih jam mulai</Text>
-        {loadingJadwal ? (
-          <ActivityIndicator style={{ marginVertical: 16 }} />
-        ) : (
-          <View style={styles.slotWrap}>
-            {slots.map((jam) => {
-              const st = statusSlot(jam);
-              const dipilih =
-                mulai !== null && jam >= mulai && jam < mulai + durasi;
+          <Text style={styles.bagian}>Pilih tanggal</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipJalur}
+          >
+            {tanggalList.map((t) => {
+              const aktif = tanggal === t.nilai;
               return (
                 <Pressable
-                  key={jam}
-                  disabled={st !== "bebas"}
-                  onPress={() => onPilih(jam)}
-                  style={[
-                    styles.slot,
-                    st === "terisi" && styles.slotTerisi,
-                    st === "lewat" && styles.slotLewat,
-                    dipilih && styles.slotDipilih,
-                  ]}
+                  key={t.nilai}
+                  style={[styles.chip, aktif && styles.chipAktif]}
+                  onPress={() => setTanggal(t.nilai)}
                 >
-                  <Text style={[styles.slotTeks, dipilih && styles.teksPutih]}>
-                    {pad2(jam)}:00
+                  <Text style={[styles.chipHari, aktif && styles.teksTerang]}>
+                    {t.hari}
                   </Text>
-                  {st === "terisi" && (
-                    <Text style={styles.slotKet}>Terisi</Text>
-                  )}
+                  <Text style={[styles.chipTgl, aktif && styles.teksTerang]}>
+                    {t.tgl}
+                  </Text>
+                  <Text style={[styles.chipHari, aktif && styles.teksTerang]}>
+                    {t.bulan}
+                  </Text>
                 </Pressable>
               );
             })}
-          </View>
-        )}
+          </ScrollView>
 
-        {mulai !== null && selesai !== null && (
-          <View style={styles.ringkasan}>
-            <View style={styles.durasiBaris}>
-              <Text style={styles.bagianKecil}>Durasi</Text>
-              <View style={styles.stepper}>
-                <Pressable
-                  style={[styles.stepTombol, durasi <= 1 && styles.stepMati]}
-                  disabled={durasi <= 1}
-                  onPress={() => setDurasi(durasi - 1)}
-                >
-                  <Text style={styles.stepTeks}>-</Text>
-                </Pressable>
-                <Text style={styles.durasiTeks}>{durasi} jam</Text>
-                <Pressable
-                  style={[
-                    styles.stepTombol,
-                    durasi >= maxDurasi && styles.stepMati,
-                  ]}
-                  disabled={durasi >= maxDurasi}
-                  onPress={() => setDurasi(durasi + 1)}
-                >
-                  <Text style={styles.stepTeks}>+</Text>
-                </Pressable>
+          <Text style={styles.bagian}>Pilih jam mulai</Text>
+          {loadingJadwal ? (
+            <ActivityIndicator
+              color={colors.primary}
+              style={{ marginVertical: space.xl }}
+            />
+          ) : (
+            <View style={styles.slotWrap}>
+              {slots.map((jam) => {
+                const st = statusSlot(jam);
+                const dipilih =
+                  mulai !== null && jam >= mulai && jam < mulai + durasi;
+                return (
+                  <Pressable
+                    key={jam}
+                    disabled={st !== "bebas"}
+                    onPress={() => onPilih(jam)}
+                    style={[
+                      styles.slot,
+                      st === "terisi" && styles.slotTerisi,
+                      st === "lewat" && styles.slotLewat,
+                      dipilih && styles.slotDipilih,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.slotTeks,
+                        st === "terisi" && styles.slotTeksTerisi,
+                        dipilih && styles.teksTerang,
+                      ]}
+                    >
+                      {pad2(jam)}:00
+                    </Text>
+                    {st === "terisi" && (
+                      <Text style={styles.slotKet}>Terisi</Text>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+
+          {mulai !== null && selesai !== null && (
+            <View style={styles.ringkasan}>
+              <View style={styles.baris}>
+                <Text style={styles.ringkasLabel}>Durasi</Text>
+                <View style={styles.stepper}>
+                  <Pressable
+                    style={[styles.stepTombol, durasi <= 1 && styles.stepMati]}
+                    disabled={durasi <= 1}
+                    onPress={() => setDurasi(durasi - 1)}
+                  >
+                    <Text style={styles.stepTeks}>−</Text>
+                  </Pressable>
+                  <Text style={styles.durasiTeks}>{durasi} jam</Text>
+                  <Pressable
+                    style={[
+                      styles.stepTombol,
+                      durasi >= maxDurasi && styles.stepMati,
+                    ]}
+                    disabled={durasi >= maxDurasi}
+                    onPress={() => setDurasi(durasi + 1)}
+                  >
+                    <Text style={styles.stepTeks}>+</Text>
+                  </Pressable>
+                </View>
+              </View>
+              <View style={styles.garis} />
+              <View style={styles.baris}>
+                <Text style={styles.ringkasLabel}>Waktu</Text>
+                <Text style={styles.ringkasNilai}>
+                  {pad2(mulai)}:00 – {pad2(selesai)}:00
+                </Text>
               </View>
             </View>
-            <Text style={styles.ringkasTeks}>
-              {pad2(mulai)}:00 - {pad2(selesai)}:00
-            </Text>
-            <Text style={styles.total}>Total {rupiah(total)}</Text>
-          </View>
-        )}
+          )}
+        </View>
+      </ScrollView>
 
-        <Pressable
-          style={[styles.tombol, mulai === null && styles.tombolMati]}
-          disabled={mulai === null}
-          onPress={onLanjut}
-        >
-          <Text style={styles.tombolTeks}>Lanjut</Text>
-        </Pressable>
+      <View
+        style={[
+          styles.bilah,
+          { paddingBottom: Math.max(insets.bottom, space.lg) },
+        ]}
+      >
+        <View style={styles.bilahTotal}>
+          <Text style={styles.bilahLabel}>Total</Text>
+          <Text style={styles.bilahNilai}>
+            {mulai !== null ? rupiah(total) : "Pilih jam dulu"}
+          </Text>
+        </View>
+        <View style={styles.bilahTombol}>
+          <Button title="Lanjut" onPress={onLanjut} disabled={mulai === null} />
+        </View>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tengah: { flex: 1, alignItems: "center", justifyContent: "center" },
-  info: { marginTop: 8, color: "#666" },
-  container: { backgroundColor: "#fff", paddingBottom: 32 },
-  foto: { width: "100%", height: 220 },
+  layar: { flex: 1, backgroundColor: colors.bg },
+  tengah: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bg,
+  },
+  info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
+  container: { paddingBottom: space.xl },
+  foto: { width: "100%", height: 240 },
   fotoKosong: {
-    backgroundColor: "#e0e0e0",
+    backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
-  isi: { padding: 16 },
-  nama: { fontSize: 22, fontWeight: "bold" },
-  jenis: { color: "#666", marginTop: 2 },
-  harga: { color: "#1e88e5", fontWeight: "600", fontSize: 16, marginTop: 6 },
-  deskripsi: { marginTop: 10, color: "#444", lineHeight: 20 },
-  bagian: { fontSize: 16, fontWeight: "600", marginTop: 20, marginBottom: 8 },
-  bagianKecil: { fontSize: 15, fontWeight: "600" },
+  lencana: {
+    position: "absolute",
+    top: space.lg,
+    left: space.lg,
+    backgroundColor: "rgba(22, 33, 27, 0.72)",
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: 5,
+  },
+  lencanaTeks: {
+    ...type.label,
+    color: colors.onPrimary,
+    textTransform: "uppercase",
+  },
+  isi: { padding: space.lg },
+  nama: { ...type.display, color: colors.ink },
+  harga: {
+    ...type.title,
+    color: colors.primary,
+    marginTop: space.sm,
+  },
+  hargaSatuan: { ...type.body, fontWeight: "400", color: colors.inkSoft },
+  deskripsi: {
+    ...type.body,
+    color: colors.inkSoft,
+    lineHeight: 22,
+    marginTop: space.md,
+  },
+  bagian: {
+    ...type.label,
+    color: colors.inkSoft,
+    textTransform: "uppercase",
+    marginTop: space.xl,
+    marginBottom: space.md,
+  },
+  chipJalur: { paddingRight: space.lg },
   chip: {
-    width: 62,
-    paddingVertical: 8,
-    marginRight: 8,
-    borderRadius: 10,
+    width: 58,
+    paddingVertical: 10,
+    marginRight: space.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: colors.line,
     alignItems: "center",
   },
-  chipAktif: { backgroundColor: "#1e88e5", borderColor: "#1e88e5" },
-  chipHari: { fontSize: 12, color: "#666" },
-  chipTgl: { fontSize: 18, fontWeight: "bold" },
-  teksPutih: { color: "#fff" },
-  slotWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chipAktif: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipHari: { fontSize: 11, color: colors.inkSoft, textTransform: "uppercase" },
+  chipTgl: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: colors.ink,
+    marginVertical: 2,
+  },
+  teksTerang: { color: colors.onPrimary },
+  slotWrap: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   slot: {
     width: "23%",
-    paddingVertical: 10,
-    borderRadius: 8,
+    paddingVertical: 12,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#1e88e5",
+    borderColor: colors.line,
     alignItems: "center",
   },
-  slotTerisi: { backgroundColor: "#ffebee", borderColor: "#ef9a9a" },
-  slotLewat: {
-    backgroundColor: "#eeeeee",
-    borderColor: "#e0e0e0",
-    opacity: 0.6,
+  slotTerisi: { backgroundColor: "#ECE8DD", borderColor: "#ECE8DD" },
+  slotLewat: { opacity: 0.4 },
+  slotDipilih: { backgroundColor: colors.primary, borderColor: colors.primary },
+  slotTeks: { fontSize: 14, fontWeight: "600", color: colors.ink },
+  slotTeksTerisi: {
+    color: colors.inkMuted,
+    textDecorationLine: "line-through",
+    fontWeight: "400",
   },
-  slotDipilih: { backgroundColor: "#1e88e5" },
-  slotTeks: { fontWeight: "600" },
-  slotKet: { fontSize: 10, color: "#c62828" },
+  slotKet: { fontSize: 10, color: colors.inkMuted, marginTop: 1 },
   ringkasan: {
-    marginTop: 16,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: "#e3f2fd",
+    marginTop: space.xl,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
-  durasiBaris: {
+  baris: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
+  garis: {
+    height: 1,
+    backgroundColor: colors.line,
+    marginVertical: space.md,
+  },
+  ringkasLabel: { ...type.body, color: colors.inkSoft },
+  ringkasNilai: { ...type.body, fontWeight: "600", color: colors.ink },
   stepper: { flexDirection: "row", alignItems: "center" },
   stepTombol: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#1e88e5",
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  stepMati: { opacity: 0.35 },
-  stepTeks: { color: "#fff", fontSize: 20, fontWeight: "bold" },
-  durasiTeks: { marginHorizontal: 14, fontSize: 16, fontWeight: "600" },
-  ringkasTeks: { marginTop: 10, fontSize: 16 },
-  total: { marginTop: 4, fontSize: 18, fontWeight: "bold", color: "#1565c0" },
-  tombol: {
-    backgroundColor: "#1e88e5",
-    padding: 14,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 20,
+  stepMati: { opacity: 0.3 },
+  stepTeks: { fontSize: 20, color: colors.primary, lineHeight: 22 },
+  durasiTeks: {
+    ...type.body,
+    fontWeight: "600",
+    color: colors.ink,
+    minWidth: 64,
+    textAlign: "center",
   },
-  tombolMati: { opacity: 0.4 },
-  tombolTeks: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  bilah: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: space.lg,
+    paddingTop: space.md,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  bilahTotal: { flex: 1 },
+  bilahLabel: { ...type.caption, color: colors.inkSoft },
+  bilahNilai: { ...type.title, color: colors.ink, marginTop: 2 },
+  bilahTombol: { width: 150 },
 });

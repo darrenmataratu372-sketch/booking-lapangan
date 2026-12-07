@@ -1,19 +1,13 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import api from "../api/client";
+import Field from "../components/Field";
+import Button from "../components/Button";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
 import { rupiah } from "../utils/format";
+import { colors, radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "FormBooking">;
 
@@ -71,17 +65,19 @@ export default function FormBookingScreen({ route, navigation }: Props) {
 
   return (
     <ScrollView
+      style={styles.layar}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.judul}>{p.lapanganNama}</Text>
-      <Text style={styles.sub}>
-        {mengubah ? "Ubah booking" : "Booking baru"}
-      </Text>
+      <View style={styles.kepala}>
+        <Text style={styles.penanda}>
+          {mengubah ? "Ubah booking" : "Booking baru"}
+        </Text>
+        <Text style={styles.judul}>{p.lapanganNama}</Text>
+      </View>
 
-      <Text style={styles.label}>Tanggal</Text>
-      <TextInput
-        style={styles.input}
+      <Field
+        label="Tanggal"
         value={tanggal}
         onChangeText={setTanggal}
         placeholder="YYYY-MM-DD"
@@ -89,32 +85,34 @@ export default function FormBookingScreen({ route, navigation }: Props) {
         editable={!loading}
       />
 
-      <Text style={styles.label}>Jam mulai</Text>
-      <TextInput
-        style={styles.input}
-        value={jamMulai}
-        onChangeText={setJamMulai}
-        placeholder="09:00"
-        autoCapitalize="none"
-        editable={!loading}
-      />
-
-      <Text style={styles.label}>Jam selesai</Text>
-      <TextInput
-        style={styles.input}
-        value={jamSelesai}
-        onChangeText={setJamSelesai}
-        placeholder="11:00"
-        autoCapitalize="none"
-        editable={!loading}
-      />
+      <View style={styles.dua}>
+        <View style={styles.separuh}>
+          <Field
+            label="Jam mulai"
+            value={jamMulai}
+            onChangeText={setJamMulai}
+            placeholder="09:00"
+            autoCapitalize="none"
+            editable={!loading}
+          />
+        </View>
+        <View style={styles.separuh}>
+          <Field
+            label="Jam selesai"
+            value={jamSelesai}
+            onChangeText={setJamSelesai}
+            placeholder="11:00"
+            autoCapitalize="none"
+            editable={!loading}
+          />
+        </View>
+      </View>
       <Text style={styles.petunjuk}>
         Jam harus jam penuh (contoh 09:00), operasional 08:00 - 22:00.
       </Text>
 
-      <Text style={styles.label}>Catatan (opsional)</Text>
-      <TextInput
-        style={[styles.input, styles.inputBesar]}
+      <Field
+        label="Catatan (opsional)"
         value={catatan}
         onChangeText={setCatatan}
         placeholder="Contoh: latihan tim"
@@ -124,62 +122,69 @@ export default function FormBookingScreen({ route, navigation }: Props) {
       />
 
       <View style={styles.total}>
-        <Text style={styles.totalLabel}>Perkiraan total</Text>
+        <View>
+          <Text style={styles.totalLabel}>Perkiraan total</Text>
+          <Text style={styles.totalCatatan}>
+            Angka akhir dihitung server saat disimpan
+          </Text>
+        </View>
         <Text style={styles.totalNilai}>
           {estimasi !== null ? rupiah(estimasi) : "-"}
         </Text>
       </View>
 
-      <Pressable
-        style={[styles.tombol, loading && styles.tombolMati]}
+      <Button
+        title={mengubah ? "Simpan perubahan" : "Buat booking"}
         onPress={onSimpan}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.tombolTeks}>
-            {mengubah ? "Simpan perubahan" : "Buat booking"}
-          </Text>
-        )}
-      </Pressable>
+        loading={loading}
+      />
       {loading && <Text style={styles.info}>Menghubungkan ke server...</Text>}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, backgroundColor: "#fff", flexGrow: 1 },
-  judul: { fontSize: 22, fontWeight: "bold" },
-  sub: { color: "#666", marginBottom: 12 },
-  label: { fontWeight: "600", marginTop: 12, marginBottom: 6 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
+  layar: { flex: 1, backgroundColor: colors.bg },
+  container: { padding: space.xl, paddingBottom: 48, flexGrow: 1 },
+  kepala: { marginBottom: space.xl },
+  penanda: {
+    ...type.label,
+    color: colors.primary,
+    textTransform: "uppercase",
+    marginBottom: space.sm,
   },
-  inputBesar: { minHeight: 80, textAlignVertical: "top" },
-  petunjuk: { fontSize: 12, color: "#666", marginTop: 6 },
+  judul: { ...type.display, color: colors.ink },
+  dua: { flexDirection: "row", gap: space.md },
+  separuh: { flex: 1 },
+  petunjuk: {
+    ...type.caption,
+    color: colors.inkMuted,
+    marginTop: -space.sm,
+    marginBottom: space.lg,
+  },
   total: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 20,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: "#e3f2fd",
-  },
-  totalLabel: { fontWeight: "600" },
-  totalNilai: { fontWeight: "bold", color: "#1565c0", fontSize: 16 },
-  tombol: {
-    backgroundColor: "#1e88e5",
-    padding: 14,
-    borderRadius: 8,
     alignItems: "center",
-    marginTop: 20,
+    padding: space.lg,
+    marginBottom: space.xl,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
-  tombolMati: { opacity: 0.7 },
-  tombolTeks: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  info: { textAlign: "center", color: "#666", marginTop: 12 },
+  totalLabel: { ...type.body, fontWeight: "600", color: colors.ink },
+  totalCatatan: {
+    ...type.caption,
+    fontSize: 12,
+    color: colors.inkMuted,
+    marginTop: 2,
+  },
+  totalNilai: { ...type.title, color: colors.primary },
+  info: {
+    ...type.caption,
+    color: colors.inkSoft,
+    textAlign: "center",
+    marginTop: space.lg,
+  },
 });

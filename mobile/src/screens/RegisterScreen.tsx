@@ -1,17 +1,12 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/error";
 import { AuthStackParamList } from "../navigation/types";
+import Field from "../components/Field";
+import Button from "../components/Button";
+import { colors, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
@@ -45,72 +40,76 @@ export default function RegisterScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <TextInput
-        style={styles.input}
-        placeholder="Nama lengkap"
+    <ScrollView
+      style={styles.layar}
+      contentContainerStyle={styles.isi}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={styles.kepala}>
+        <Text style={styles.judul}>Buat akun baru</Text>
+        <Text style={styles.sub}>
+          Daftar sekali, lalu pesan lapangan kapan saja.
+        </Text>
+      </View>
+
+      <Field
+        label="Nama lengkap"
+        placeholder="Nama sesuai identitasmu"
+        autoCapitalize="words"
         value={nama}
         onChangeText={setNama}
         editable={!loading}
       />
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
+      <Field
+        label="Email"
+        placeholder="nama@email.com"
         autoCapitalize="none"
+        autoCorrect={false}
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
         editable={!loading}
       />
-      <TextInput
-        style={styles.input}
-        placeholder="Password (minimal 6 karakter)"
+      <Field
+        label="Password"
+        placeholder="Minimal 6 karakter"
         secureTextEntry
+        autoCapitalize="none"
         value={password}
         onChangeText={setPassword}
         editable={!loading}
       />
 
-      <Pressable
-        style={[styles.tombol, loading && styles.tombolMati]}
-        onPress={onRegister}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.tombolTeks}>Daftar</Text>
-        )}
-      </Pressable>
+      <View style={styles.aksi}>
+        <Button title="Daftar" onPress={onRegister} loading={loading} />
+      </View>
 
       {loading && <Text style={styles.info}>Menghubungkan ke server...</Text>}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#fff",
+  layar: { flex: 1, backgroundColor: colors.bg },
+  isi: {
+    flexGrow: 1,
+    paddingHorizontal: space.xl,
+    paddingTop: space.xl,
+    paddingBottom: 48,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 12,
-    fontSize: 16,
+  kepala: { marginBottom: space.xl },
+  judul: { ...type.display, color: colors.ink },
+  sub: {
+    ...type.body,
+    color: colors.inkSoft,
+    marginTop: space.sm,
+    lineHeight: 22,
   },
-  tombol: {
-    backgroundColor: "#1e88e5",
-    padding: 14,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 4,
+  aksi: { marginTop: space.sm },
+  info: {
+    ...type.caption,
+    color: colors.inkSoft,
+    textAlign: "center",
+    marginTop: space.lg,
   },
-  tombolMati: { opacity: 0.7 },
-  tombolTeks: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  info: { textAlign: "center", color: "#666", marginTop: 12 },
 });

@@ -1,19 +1,32 @@
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/error";
 import { AuthStackParamList } from "../navigation/types";
+import Field from "../components/Field";
+import Button from "../components/Button";
+import { colors, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
+
+function Lambang() {
+  return (
+    <View style={styles.lambang}>
+      <View style={styles.lapangan}>
+        <View style={styles.garisTengah} />
+        <View style={styles.lingkaran} />
+      </View>
+    </View>
+  );
+}
 
 export default function LoginScreen({ navigation }: Props) {
   const { login } = useAuth();
@@ -37,78 +50,114 @@ export default function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.judul}>Booking Lapangan</Text>
-      <Text style={styles.sub}>Masuk ke akunmu</Text>
+    <ScrollView
+      style={styles.layar}
+      contentContainerStyle={styles.isi}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={styles.kepala}>
+        <Lambang />
+        <Text style={styles.judul}>Booking Lapangan</Text>
+        <Text style={styles.sub}>
+          Pesan lapangan favoritmu tanpa antre dan tanpa telepon.
+        </Text>
+      </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
+      <Field
+        label="Email"
+        placeholder="nama@email.com"
         autoCapitalize="none"
+        autoCorrect={false}
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
         editable={!loading}
       />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
+      <Field
+        label="Password"
+        placeholder="Masukkan password"
         secureTextEntry
+        autoCapitalize="none"
         value={password}
         onChangeText={setPassword}
         editable={!loading}
       />
 
-      <Pressable
-        style={[styles.tombol, loading && styles.tombolMati]}
-        onPress={onLogin}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.tombolTeks}>Masuk</Text>
-        )}
-      </Pressable>
+      <View style={styles.aksi}>
+        <Button title="Masuk" onPress={onLogin} loading={loading} />
+      </View>
 
       {loading && <Text style={styles.info}>Menghubungkan ke server...</Text>}
 
       <Pressable
         onPress={() => navigation.navigate("Register")}
         disabled={loading}
+        style={styles.tautan}
       >
-        <Text style={styles.link}>Belum punya akun? Daftar</Text>
+        <Text style={styles.tautanTeks}>
+          Belum punya akun? <Text style={styles.tautanTebal}>Daftar</Text>
+        </Text>
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  layar: { flex: 1, backgroundColor: colors.bg },
+  isi: {
+    flexGrow: 1,
     justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#fff",
+    paddingHorizontal: space.xl,
+    paddingVertical: 48,
   },
-  judul: { fontSize: 28, fontWeight: "bold", textAlign: "center" },
-  sub: { textAlign: "center", color: "#666", marginBottom: 24, marginTop: 4 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 12,
-    fontSize: 16,
-  },
-  tombol: {
-    backgroundColor: "#1e88e5",
-    padding: 14,
-    borderRadius: 8,
+  kepala: { marginBottom: space.xxl },
+  lambang: {
+    width: 60,
+    height: 60,
+    borderRadius: 16,
+    backgroundColor: colors.primary,
     alignItems: "center",
-    marginTop: 4,
+    justifyContent: "center",
+    marginBottom: space.xl,
   },
-  tombolMati: { opacity: 0.7 },
-  tombolTeks: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  info: { textAlign: "center", color: "#666", marginTop: 12 },
-  link: { textAlign: "center", color: "#1e88e5", marginTop: 20 },
+  lapangan: {
+    width: 36,
+    height: 28,
+    borderWidth: 1.5,
+    borderColor: colors.onPrimary,
+    borderRadius: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  garisTengah: {
+    position: "absolute",
+    width: 1.5,
+    height: "100%",
+    backgroundColor: colors.onPrimary,
+  },
+  lingkaran: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: colors.onPrimary,
+    backgroundColor: colors.primary,
+  },
+  judul: { ...type.display, color: colors.ink },
+  sub: {
+    ...type.body,
+    color: colors.inkSoft,
+    marginTop: space.sm,
+    lineHeight: 22,
+  },
+  aksi: { marginTop: space.sm },
+  info: {
+    ...type.caption,
+    color: colors.inkSoft,
+    textAlign: "center",
+    marginTop: space.lg,
+  },
+  tautan: { marginTop: space.xl, alignItems: "center", padding: space.sm },
+  tautanTeks: { ...type.body, color: colors.inkSoft },
+  tautanTebal: { color: colors.primary, fontWeight: "700" },
 });
