@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,10 +14,12 @@ import { useFocusEffect } from "@react-navigation/native";
 import api from "../api/client";
 import StatusBadge from "../components/StatusBadge";
 import SmallButton from "../components/SmallButton";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
 import { Booking, StatusBooking } from "../types";
 import { getErrorMessage } from "../utils/error";
 import { rupiah, tampilTanggal } from "../utils/format";
-import { colors, radius, space, type } from "../theme";
+import { radius, space, type } from "../theme";
 
 type Filter = StatusBooking | "semua";
 
@@ -30,6 +32,10 @@ const FILTER: Filter[] = [
 ];
 
 export default function BookingMasukScreen() {
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => buatStyles(colors, isDark), [colors, isDark]);
+  const aksen = isDark ? colors.success : colors.primary;
+
   const [filter, setFilter] = useState<Filter>("menunggu");
   const [data, setData] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,7 +123,7 @@ export default function BookingMasukScreen() {
 
       {loading ? (
         <View style={styles.tengah}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={aksen} />
           <Text style={styles.info}>Menghubungkan ke server...</Text>
         </View>
       ) : (
@@ -129,7 +135,7 @@ export default function BookingMasukScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={[colors.primary]}
+              colors={[aksen]}
               progressBackgroundColor={colors.surface}
             />
           }
@@ -196,82 +202,96 @@ export default function BookingMasukScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  filterBar: { flexGrow: 0 },
-  filterWrap: {
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    gap: space.sm,
-  },
-  chip: {
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  chipAktif: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipTeks: { fontSize: 14, fontWeight: "600", color: colors.inkSoft },
-  chipTeksAktif: { color: colors.onPrimary },
-  tengah: { flex: 1, alignItems: "center", justifyContent: "center" },
-  info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
-  list: { padding: space.lg, paddingTop: space.xs, paddingBottom: space.xxl },
-  jumlah: {
-    ...type.label,
-    color: colors.inkSoft,
-    textTransform: "uppercase",
-    marginBottom: space.md,
-  },
-  kosongWrap: {
-    alignItems: "center",
-    marginTop: 72,
-    paddingHorizontal: space.xl,
-  },
-  kosongJudul: { ...type.title, color: colors.ink },
-  kosongSub: {
-    ...type.body,
-    color: colors.inkSoft,
-    textAlign: "center",
-    marginTop: space.sm,
-  },
-  kartu: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    marginBottom: space.md,
-  },
-  baris: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  nama: {
-    ...type.title,
-    fontSize: 17,
-    color: colors.ink,
-    flex: 1,
-    marginRight: space.md,
-  },
-  pemesan: {
-    ...type.body,
-    fontWeight: "600",
-    color: colors.ink,
-    marginTop: space.md,
-  },
-  email: { ...type.caption, color: colors.inkMuted, marginTop: 2 },
-  waktu: { ...type.body, color: colors.inkSoft, marginTop: space.md },
-  catatan: { ...type.caption, color: colors.inkSoft, marginTop: space.sm },
-  garis: { height: 1, backgroundColor: colors.line, marginVertical: space.md },
-  bawah: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  totalLabel: { ...type.caption, color: colors.inkMuted },
-  total: { ...type.title, fontSize: 17, color: colors.primary, marginTop: 2 },
-  aksi: { flexDirection: "row", gap: space.sm },
-});
+const buatStyles = (colors: Palette, isDark: boolean) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.bg },
+    filterBar: { flexGrow: 0 },
+    filterWrap: {
+      paddingHorizontal: space.lg,
+      paddingVertical: space.md,
+      gap: space.sm,
+    },
+    chip: {
+      paddingVertical: 9,
+      paddingHorizontal: 16,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    chipAktif: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipTeks: { fontSize: 14, fontWeight: "600", color: colors.inkSoft },
+    chipTeksAktif: { color: colors.onPrimary },
+    tengah: { flex: 1, alignItems: "center", justifyContent: "center" },
+    info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
+    list: {
+      padding: space.lg,
+      paddingTop: space.xs,
+      paddingBottom: space.xxl,
+    },
+    jumlah: {
+      ...type.label,
+      color: colors.inkSoft,
+      textTransform: "uppercase",
+      marginBottom: space.md,
+    },
+    kosongWrap: {
+      alignItems: "center",
+      marginTop: 72,
+      paddingHorizontal: space.xl,
+    },
+    kosongJudul: { ...type.title, color: colors.ink },
+    kosongSub: {
+      ...type.body,
+      color: colors.inkSoft,
+      textAlign: "center",
+      marginTop: space.sm,
+    },
+    kartu: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: space.lg,
+      marginBottom: space.md,
+    },
+    baris: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    nama: {
+      ...type.title,
+      fontSize: 17,
+      color: colors.ink,
+      flex: 1,
+      marginRight: space.md,
+    },
+    pemesan: {
+      ...type.body,
+      fontWeight: "600",
+      color: colors.ink,
+      marginTop: space.md,
+    },
+    email: { ...type.caption, color: colors.inkMuted, marginTop: 2 },
+    waktu: { ...type.body, color: colors.inkSoft, marginTop: space.md },
+    catatan: { ...type.caption, color: colors.inkSoft, marginTop: space.sm },
+    garis: {
+      height: 1,
+      backgroundColor: colors.line,
+      marginVertical: space.md,
+    },
+    bawah: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    totalLabel: { ...type.caption, color: colors.inkMuted },
+    total: {
+      ...type.title,
+      fontSize: 17,
+      color: isDark ? colors.success : colors.primary,
+      marginTop: 2,
+    },
+    aksi: { flexDirection: "row", gap: space.sm },
+  });

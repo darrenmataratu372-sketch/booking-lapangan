@@ -1,19 +1,24 @@
+import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
 import { AppStackParamList } from "../navigation/types";
-import { colors, radius, space, type } from "../theme";
+import { radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "PemilikHome">;
+type Gaya = ReturnType<typeof buatStyles>;
 
 type MenuProps = {
   judul: string;
   ket: string;
   onPress: () => void;
+  styles: Gaya;
   utama?: boolean;
 };
 
-function MenuKartu({ judul, ket, onPress, utama = false }: MenuProps) {
+function MenuKartu({ judul, ket, onPress, styles, utama = false }: MenuProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -34,6 +39,8 @@ function MenuKartu({ judul, ket, onPress, utama = false }: MenuProps) {
 
 export default function PemilikHomeScreen({ navigation }: Props) {
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => buatStyles(colors, isDark), [colors, isDark]);
 
   return (
     <View style={styles.container}>
@@ -43,11 +50,13 @@ export default function PemilikHomeScreen({ navigation }: Props) {
 
       <MenuKartu
         utama
+        styles={styles}
         judul="Booking Masuk"
         ket="Setujui atau tolak booking dari pengguna"
         onPress={() => navigation.navigate("BookingMasuk")}
       />
       <MenuKartu
+        styles={styles}
         judul="Kelola Lapangan"
         ket="Lihat, tambah, ubah, dan hapus lapangan"
         onPress={() => navigation.navigate("KelolaLapangan")}
@@ -56,44 +65,47 @@ export default function PemilikHomeScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: space.xl, backgroundColor: colors.bg },
-  penanda: {
-    ...type.label,
-    color: colors.primary,
-    textTransform: "uppercase",
-    marginBottom: space.sm,
-  },
-  sapaan: { ...type.display, color: colors.ink },
-  sub: {
-    ...type.body,
-    color: colors.inkSoft,
-    marginTop: space.xs,
-    marginBottom: space.xl,
-  },
-  menu: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: space.xl,
-    borderRadius: radius.lg,
-    marginBottom: space.md,
-  },
-  menuUtama: { backgroundColor: colors.primary },
-  menuBiasa: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  menuTekan: { opacity: 0.9 },
-  menuTeks: { flex: 1 },
-  menuJudul: { ...type.title, color: colors.ink },
-  menuKet: {
-    ...type.body,
-    color: colors.inkSoft,
-    marginTop: space.xs,
-    lineHeight: 21,
-  },
-  panah: { fontSize: 30, color: colors.primary, marginLeft: space.md },
-  terang: { color: colors.onPrimary },
-  terangRedup: { color: "rgba(248, 246, 240, 0.78)" },
-});
+const buatStyles = (colors: Palette, isDark: boolean) => {
+  const aksen = isDark ? colors.success : colors.primary;
+  return StyleSheet.create({
+    container: { flex: 1, padding: space.xl, backgroundColor: colors.bg },
+    penanda: {
+      ...type.label,
+      color: aksen,
+      textTransform: "uppercase",
+      marginBottom: space.sm,
+    },
+    sapaan: { ...type.display, color: colors.ink },
+    sub: {
+      ...type.body,
+      color: colors.inkSoft,
+      marginTop: space.xs,
+      marginBottom: space.xl,
+    },
+    menu: {
+      flexDirection: "row",
+      alignItems: "center",
+      padding: space.xl,
+      borderRadius: radius.lg,
+      marginBottom: space.md,
+    },
+    menuUtama: { backgroundColor: colors.primary },
+    menuBiasa: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+    },
+    menuTekan: { opacity: 0.9 },
+    menuTeks: { flex: 1 },
+    menuJudul: { ...type.title, color: colors.ink },
+    menuKet: {
+      ...type.body,
+      color: colors.inkSoft,
+      marginTop: space.xs,
+      lineHeight: 21,
+    },
+    panah: { fontSize: 30, color: aksen, marginLeft: space.md },
+    terang: { color: colors.onPrimary },
+    terangRedup: { color: "rgba(248, 246, 240, 0.78)" },
+  });
+};

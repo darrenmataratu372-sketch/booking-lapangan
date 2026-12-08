@@ -1,5 +1,8 @@
+import { useMemo } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { colors, radius, type } from "../theme";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
+import { radius, type } from "../theme";
 
 type Props = {
   title: string;
@@ -16,6 +19,9 @@ export default function Button({
   disabled = false,
   variant = "primary",
 }: Props) {
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => buatStyles(colors, isDark), [colors, isDark]);
+  const aksen = isDark ? colors.success : colors.primary;
   const mati = disabled || loading;
   const outline = variant === "outline";
   return (
@@ -30,30 +36,35 @@ export default function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={outline ? colors.primary : colors.onPrimary} />
+        <ActivityIndicator color={outline ? aksen : colors.onPrimary} />
       ) : (
-        <Text style={[styles.teks, outline && styles.teksOutline]}>{title}</Text>
+        <Text style={[styles.teks, outline && styles.teksOutline]}>
+          {title}
+        </Text>
       )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  tombol: {
-    height: 52,
-    borderRadius: radius.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primary: { backgroundColor: colors.primary },
-  primaryTekan: { backgroundColor: colors.primaryPressed },
-  outline: {
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  outlineTekan: { backgroundColor: colors.primarySoft },
-  mati: { opacity: 0.6 },
-  teks: { ...type.body, fontWeight: "600", color: colors.onPrimary },
-  teksOutline: { color: colors.primary },
-});
+const buatStyles = (colors: Palette, isDark: boolean) => {
+  const aksen = isDark ? colors.success : colors.primary;
+  return StyleSheet.create({
+    tombol: {
+      height: 52,
+      borderRadius: radius.md,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    primary: { backgroundColor: colors.primary },
+    primaryTekan: { backgroundColor: colors.primaryPressed },
+    outline: {
+      backgroundColor: "transparent",
+      borderWidth: 1,
+      borderColor: aksen,
+    },
+    outlineTekan: { backgroundColor: colors.primarySoft },
+    mati: { opacity: 0.6 },
+    teks: { ...type.body, fontWeight: "600", color: colors.onPrimary },
+    teksOutline: { color: aksen },
+  });
+};

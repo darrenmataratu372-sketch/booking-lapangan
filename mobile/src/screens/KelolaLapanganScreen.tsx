@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -13,25 +13,29 @@ import { useFocusEffect } from "@react-navigation/native";
 import api from "../api/client";
 import OptimizedImage from "../components/OptimizedImage";
 import SmallButton from "../components/SmallButton";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
 import { Lapangan } from "../types";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
 import { rupiah } from "../utils/format";
-import { colors, radius, space, type } from "../theme";
+import { radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "KelolaLapangan">;
 
 function AktifBadge({ aktif }: { aktif: boolean }) {
+  const { colors, isDark } = useTheme();
   const warna = aktif ? colors.success : colors.inkSoft;
+  const latarNonaktif = isDark ? colors.line : "#ECE8DD";
   return (
     <View
       style={[
-        styles.badge,
-        { backgroundColor: aktif ? colors.successSoft : "#ECE8DD" },
+        gayaBadge.badge,
+        { backgroundColor: aktif ? colors.successSoft : latarNonaktif },
       ]}
     >
-      <View style={[styles.titik, { backgroundColor: warna }]} />
-      <Text style={[styles.badgeTeks, { color: warna }]}>
+      <View style={[gayaBadge.titik, { backgroundColor: warna }]} />
+      <Text style={[gayaBadge.badgeTeks, { color: warna }]}>
         {aktif ? "Aktif" : "Nonaktif"}
       </Text>
     </View>
@@ -39,6 +43,10 @@ function AktifBadge({ aktif }: { aktif: boolean }) {
 }
 
 export default function KelolaLapanganScreen({ navigation }: Props) {
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => buatStyles(colors, isDark), [colors, isDark]);
+  const aksen = isDark ? colors.success : colors.primary;
+
   const [data, setData] = useState<Lapangan[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -90,7 +98,7 @@ export default function KelolaLapanganScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.tengah}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={aksen} />
         <Text style={styles.info}>Menghubungkan ke server...</Text>
       </View>
     );
@@ -106,7 +114,7 @@ export default function KelolaLapanganScreen({ navigation }: Props) {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          colors={[colors.primary]}
+          colors={[aksen]}
           progressBackgroundColor={colors.surface}
         />
       }
@@ -170,58 +178,7 @@ export default function KelolaLapanganScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: colors.bg },
-  tengah: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.bg,
-  },
-  info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
-  list: { padding: space.lg, paddingBottom: space.xxl },
-  kepala: { marginBottom: space.lg, marginTop: space.xs },
-  judul: { ...type.display, color: colors.ink },
-  sub: { ...type.body, color: colors.inkSoft, marginTop: space.xs },
-  kosongWrap: {
-    alignItems: "center",
-    marginTop: 72,
-    paddingHorizontal: space.xl,
-  },
-  kosongJudul: { ...type.title, color: colors.ink },
-  kosongSub: {
-    ...type.body,
-    color: colors.inkSoft,
-    textAlign: "center",
-    marginTop: space.sm,
-    lineHeight: 22,
-  },
-  kartu: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    marginBottom: space.md,
-  },
-  baris: { flexDirection: "row" },
-  foto: { width: 88, height: 88, borderRadius: radius.md },
-  fotoKosong: {
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  fotoKosongTeks: { ...type.caption, fontSize: 11, color: colors.inkSoft },
-  isi: { flex: 1, marginLeft: space.md },
-  nama: { ...type.title, fontSize: 17, color: colors.ink },
-  jenis: { ...type.caption, color: colors.inkSoft, marginTop: 2 },
-  harga: {
-    ...type.body,
-    fontWeight: "700",
-    color: colors.primary,
-    marginTop: space.xs,
-  },
-  hargaSatuan: { fontWeight: "400", color: colors.inkSoft },
+const gayaBadge = StyleSheet.create({
   badge: {
     flexDirection: "row",
     alignItems: "center",
@@ -233,6 +190,65 @@ const styles = StyleSheet.create({
   },
   titik: { width: 6, height: 6, borderRadius: 3, marginRight: 6 },
   badgeTeks: { fontSize: 12, fontWeight: "600" },
-  garis: { height: 1, backgroundColor: colors.line, marginVertical: space.md },
-  aksi: { flexDirection: "row", gap: space.sm },
 });
+
+const buatStyles = (colors: Palette, isDark: boolean) =>
+  StyleSheet.create({
+    layar: { flex: 1, backgroundColor: colors.bg },
+    tengah: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.bg,
+    },
+    info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
+    list: { padding: space.lg, paddingBottom: space.xxl },
+    kepala: { marginBottom: space.lg, marginTop: space.xs },
+    judul: { ...type.display, color: colors.ink },
+    sub: { ...type.body, color: colors.inkSoft, marginTop: space.xs },
+    kosongWrap: {
+      alignItems: "center",
+      marginTop: 72,
+      paddingHorizontal: space.xl,
+    },
+    kosongJudul: { ...type.title, color: colors.ink },
+    kosongSub: {
+      ...type.body,
+      color: colors.inkSoft,
+      textAlign: "center",
+      marginTop: space.sm,
+      lineHeight: 22,
+    },
+    kartu: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: space.lg,
+      marginBottom: space.md,
+    },
+    baris: { flexDirection: "row" },
+    foto: { width: 88, height: 88, borderRadius: radius.md },
+    fotoKosong: {
+      backgroundColor: colors.primarySoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    fotoKosongTeks: { ...type.caption, fontSize: 11, color: colors.inkSoft },
+    isi: { flex: 1, marginLeft: space.md },
+    nama: { ...type.title, fontSize: 17, color: colors.ink },
+    jenis: { ...type.caption, color: colors.inkSoft, marginTop: 2 },
+    harga: {
+      ...type.body,
+      fontWeight: "700",
+      color: isDark ? colors.success : colors.primary,
+      marginTop: space.xs,
+    },
+    hargaSatuan: { fontWeight: "400", color: colors.inkSoft },
+    garis: {
+      height: 1,
+      backgroundColor: colors.line,
+      marginVertical: space.md,
+    },
+    aksi: { flexDirection: "row", gap: space.sm },
+  });

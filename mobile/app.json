@@ -5,15 +5,15 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.darren.bookinglapangan",
-      "versionCode": 1,
+      "versionCode": 3,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1E4D38",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -25,13 +25,25 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#1E4D38",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0F1512"
+          }
+        }
+      ]
     ],
+    "owner": "nexfly24",
     "extra": {
       "eas": {
         "projectId": "208bbab4-7386-400e-8184-c76108e63f12"
       }
-    },
-    "owner": "nexfly24"
+    }
   }
 }

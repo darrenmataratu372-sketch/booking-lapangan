@@ -1,17 +1,21 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
 import { getErrorMessage } from "../utils/error";
 import { AuthStackParamList } from "../navigation/types";
 import Field from "../components/Field";
 import Button from "../components/Button";
-import { colors, space, type } from "../theme";
+import { space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
 export default function RegisterScreen({ navigation }: Props) {
   const { register } = useAuth();
+  const { colors } = useTheme();
+  const styles = useMemo(() => buatStyles(colors), [colors]);
   const [nama, setNama] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -89,27 +93,28 @@ export default function RegisterScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: colors.bg },
-  isi: {
-    flexGrow: 1,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    paddingBottom: 48,
-  },
-  kepala: { marginBottom: space.xl },
-  judul: { ...type.display, color: colors.ink },
-  sub: {
-    ...type.body,
-    color: colors.inkSoft,
-    marginTop: space.sm,
-    lineHeight: 22,
-  },
-  aksi: { marginTop: space.sm },
-  info: {
-    ...type.caption,
-    color: colors.inkSoft,
-    textAlign: "center",
-    marginTop: space.lg,
-  },
-});
+const buatStyles = (colors: Palette) =>
+  StyleSheet.create({
+    layar: { flex: 1, backgroundColor: colors.bg },
+    isi: {
+      flexGrow: 1,
+      paddingHorizontal: space.xl,
+      paddingTop: space.xl,
+      paddingBottom: 48,
+    },
+    kepala: { marginBottom: space.xl },
+    judul: { ...type.display, color: colors.ink },
+    sub: {
+      ...type.body,
+      color: colors.inkSoft,
+      marginTop: space.sm,
+      lineHeight: 22,
+    },
+    aksi: { marginTop: space.sm },
+    info: {
+      ...type.caption,
+      color: colors.inkSoft,
+      textAlign: "center",
+      marginTop: space.lg,
+    },
+  });

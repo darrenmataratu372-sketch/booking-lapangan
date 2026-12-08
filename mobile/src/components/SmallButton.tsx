@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { colors, radius } from "../theme";
+import { useTheme } from "../context/ThemeContext";
+import { radius } from "../theme";
 
 type Props = {
   title: string;
@@ -9,12 +10,6 @@ type Props = {
   disabled?: boolean;
 };
 
-const WARNA = {
-  primary: colors.primary,
-  danger: colors.danger,
-  neutral: colors.inkSoft,
-};
-
 export default function SmallButton({
   title,
   onPress,
@@ -22,7 +17,15 @@ export default function SmallButton({
   filled = false,
   disabled = false,
 }: Props) {
+  const { colors, isDark } = useTheme();
+  const WARNA = {
+    primary: isDark ? colors.success : colors.primary,
+    danger: colors.danger,
+    neutral: colors.inkSoft,
+  };
   const warna = WARNA[tone];
+  // Di mode gelap, warna isian lebih terang sehingga teksnya perlu gelap
+  const teksIsian = isDark && tone !== "primary" ? colors.bg : colors.onPrimary;
   return (
     <Pressable
       onPress={onPress}
@@ -30,17 +33,17 @@ export default function SmallButton({
       style={({ pressed }) => [
         styles.tombol,
         { borderColor: warna },
-        filled && { backgroundColor: warna },
+        filled && {
+          backgroundColor:
+            tone === "primary" && isDark ? colors.primary : warna,
+          borderColor: tone === "primary" && isDark ? colors.primary : warna,
+        },
         pressed && styles.tekan,
         disabled && styles.mati,
       ]}
     >
       <Text
-        style={[
-          styles.teks,
-          { color: warna },
-          filled && { color: colors.onPrimary },
-        ]}
+        style={[styles.teks, { color: warna }, filled && { color: teksIsian }]}
       >
         {title}
       </Text>

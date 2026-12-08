@@ -1,34 +1,37 @@
 import { StyleSheet, Text, View } from "react-native";
 import { StatusBooking } from "../types";
-import { colors, radius } from "../theme";
-
-const GAYA: Record<
-  StatusBooking,
-  { latar: string; teks: string; label: string }
-> = {
-  menunggu: {
-    latar: colors.warningSoft,
-    teks: colors.warning,
-    label: "Menunggu",
-  },
-  disetujui: {
-    latar: colors.successSoft,
-    teks: colors.success,
-    label: "Disetujui",
-  },
-  ditolak: {
-    latar: colors.dangerSoft,
-    teks: colors.danger,
-    label: "Ditolak",
-  },
-  dibatalkan: {
-    latar: "#ECE8DD",
-    teks: colors.inkSoft,
-    label: "Dibatalkan",
-  },
-};
+import { useTheme } from "../context/ThemeContext";
+import { radius } from "../theme";
 
 export default function StatusBadge({ status }: { status: StatusBooking }) {
+  const { colors, isDark } = useTheme();
+
+  const GAYA: Record<
+    StatusBooking,
+    { latar: string; teks: string; label: string }
+  > = {
+    menunggu: {
+      latar: colors.warningSoft,
+      teks: colors.warning,
+      label: "Menunggu",
+    },
+    disetujui: {
+      latar: colors.successSoft,
+      teks: colors.success,
+      label: "Disetujui",
+    },
+    ditolak: {
+      latar: colors.dangerSoft,
+      teks: colors.danger,
+      label: "Ditolak",
+    },
+    dibatalkan: {
+      latar: isDark ? colors.line : "#ECE8DD",
+      teks: colors.inkSoft,
+      label: "Dibatalkan",
+    },
+  };
+
   const g = GAYA[status];
   return (
     <View style={[styles.badge, { backgroundColor: g.latar }]}>

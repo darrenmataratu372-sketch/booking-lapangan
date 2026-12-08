@@ -13,16 +13,21 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import api from "../api/client";
 import OptimizedImage from "../components/OptimizedImage";
 import Button from "../components/Button";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
 import { JadwalLapangan, Lapangan } from "../types";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
 import { daftarTanggal, keTanggalString, pad2, rupiah } from "../utils/format";
-import { colors, radius, space, type } from "../theme";
+import { radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "DetailLapangan">;
 
 export default function DetailLapanganScreen({ route, navigation }: Props) {
   const { id } = route.params;
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => buatStyles(colors, isDark), [colors, isDark]);
+  const aksen = isDark ? colors.success : colors.primary;
   const insets = useSafeAreaInsets();
   const tanggalList = useMemo(() => daftarTanggal(14), []);
 
@@ -124,7 +129,7 @@ export default function DetailLapanganScreen({ route, navigation }: Props) {
   if (loading || !lapangan) {
     return (
       <View style={styles.tengah}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={aksen} />
         <Text style={styles.info}>Menghubungkan ke server...</Text>
       </View>
     );
@@ -191,7 +196,7 @@ export default function DetailLapanganScreen({ route, navigation }: Props) {
           <Text style={styles.bagian}>Pilih jam mulai</Text>
           {loadingJadwal ? (
             <ActivityIndicator
-              color={colors.primary}
+              color={aksen}
               style={{ marginVertical: space.xl }}
             />
           ) : (
@@ -287,147 +292,158 @@ export default function DetailLapanganScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: colors.bg },
-  tengah: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.bg,
-  },
-  info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
-  container: { paddingBottom: space.xl },
-  foto: { width: "100%", height: 240 },
-  fotoKosong: {
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  lencana: {
-    position: "absolute",
-    top: space.lg,
-    left: space.lg,
-    backgroundColor: "rgba(22, 33, 27, 0.72)",
-    borderRadius: radius.pill,
-    paddingHorizontal: space.md,
-    paddingVertical: 5,
-  },
-  lencanaTeks: {
-    ...type.label,
-    color: colors.onPrimary,
-    textTransform: "uppercase",
-  },
-  isi: { padding: space.lg },
-  nama: { ...type.display, color: colors.ink },
-  harga: {
-    ...type.title,
-    color: colors.primary,
-    marginTop: space.sm,
-  },
-  hargaSatuan: { ...type.body, fontWeight: "400", color: colors.inkSoft },
-  deskripsi: {
-    ...type.body,
-    color: colors.inkSoft,
-    lineHeight: 22,
-    marginTop: space.md,
-  },
-  bagian: {
-    ...type.label,
-    color: colors.inkSoft,
-    textTransform: "uppercase",
-    marginTop: space.xl,
-    marginBottom: space.md,
-  },
-  chipJalur: { paddingRight: space.lg },
-  chip: {
-    width: 58,
-    paddingVertical: 10,
-    marginRight: space.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-  },
-  chipAktif: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipHari: { fontSize: 11, color: colors.inkSoft, textTransform: "uppercase" },
-  chipTgl: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.ink,
-    marginVertical: 2,
-  },
-  teksTerang: { color: colors.onPrimary },
-  slotWrap: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  slot: {
-    width: "23%",
-    paddingVertical: 12,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-  },
-  slotTerisi: { backgroundColor: "#ECE8DD", borderColor: "#ECE8DD" },
-  slotLewat: { opacity: 0.4 },
-  slotDipilih: { backgroundColor: colors.primary, borderColor: colors.primary },
-  slotTeks: { fontSize: 14, fontWeight: "600", color: colors.ink },
-  slotTeksTerisi: {
-    color: colors.inkMuted,
-    textDecorationLine: "line-through",
-    fontWeight: "400",
-  },
-  slotKet: { fontSize: 10, color: colors.inkMuted, marginTop: 1 },
-  ringkasan: {
-    marginTop: space.xl,
-    padding: space.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  baris: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  garis: {
-    height: 1,
-    backgroundColor: colors.line,
-    marginVertical: space.md,
-  },
-  ringkasLabel: { ...type.body, color: colors.inkSoft },
-  ringkasNilai: { ...type.body, fontWeight: "600", color: colors.ink },
-  stepper: { flexDirection: "row", alignItems: "center" },
-  stepTombol: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepMati: { opacity: 0.3 },
-  stepTeks: { fontSize: 20, color: colors.primary, lineHeight: 22 },
-  durasiTeks: {
-    ...type.body,
-    fontWeight: "600",
-    color: colors.ink,
-    minWidth: 64,
-    textAlign: "center",
-  },
-  bilah: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: space.lg,
-    paddingTop: space.md,
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-  },
-  bilahTotal: { flex: 1 },
-  bilahLabel: { ...type.caption, color: colors.inkSoft },
-  bilahNilai: { ...type.title, color: colors.ink, marginTop: 2 },
-  bilahTombol: { width: 150 },
-});
+const buatStyles = (colors: Palette, isDark: boolean) => {
+  const aksen = isDark ? colors.success : colors.primary;
+  const latarTerisi = isDark ? colors.line : "#ECE8DD";
+  return StyleSheet.create({
+    layar: { flex: 1, backgroundColor: colors.bg },
+    tengah: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.bg,
+    },
+    info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
+    container: { paddingBottom: space.xl },
+    foto: { width: "100%", height: 240 },
+    fotoKosong: {
+      backgroundColor: colors.primarySoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    lencana: {
+      position: "absolute",
+      top: space.lg,
+      left: space.lg,
+      backgroundColor: "rgba(22, 33, 27, 0.72)",
+      borderRadius: radius.pill,
+      paddingHorizontal: space.md,
+      paddingVertical: 5,
+    },
+    lencanaTeks: {
+      ...type.label,
+      color: "#F8F6F0",
+      textTransform: "uppercase",
+    },
+    isi: { padding: space.lg },
+    nama: { ...type.display, color: colors.ink },
+    harga: {
+      ...type.title,
+      color: aksen,
+      marginTop: space.sm,
+    },
+    hargaSatuan: { ...type.body, fontWeight: "400", color: colors.inkSoft },
+    deskripsi: {
+      ...type.body,
+      color: colors.inkSoft,
+      lineHeight: 22,
+      marginTop: space.md,
+    },
+    bagian: {
+      ...type.label,
+      color: colors.inkSoft,
+      textTransform: "uppercase",
+      marginTop: space.xl,
+      marginBottom: space.md,
+    },
+    chipJalur: { paddingRight: space.lg },
+    chip: {
+      width: 58,
+      paddingVertical: 10,
+      marginRight: space.sm,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      alignItems: "center",
+    },
+    chipAktif: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipHari: {
+      fontSize: 11,
+      color: colors.inkSoft,
+      textTransform: "uppercase",
+    },
+    chipTgl: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.ink,
+      marginVertical: 2,
+    },
+    teksTerang: { color: colors.onPrimary },
+    slotWrap: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+    slot: {
+      width: "23%",
+      paddingVertical: 12,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      alignItems: "center",
+    },
+    slotTerisi: { backgroundColor: latarTerisi, borderColor: latarTerisi },
+    slotLewat: { opacity: 0.4 },
+    slotDipilih: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    slotTeks: { fontSize: 14, fontWeight: "600", color: colors.ink },
+    slotTeksTerisi: {
+      color: colors.inkMuted,
+      textDecorationLine: "line-through",
+      fontWeight: "400",
+    },
+    slotKet: { fontSize: 10, color: colors.inkMuted, marginTop: 1 },
+    ringkasan: {
+      marginTop: space.xl,
+      padding: space.lg,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+    },
+    baris: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    garis: {
+      height: 1,
+      backgroundColor: colors.line,
+      marginVertical: space.md,
+    },
+    ringkasLabel: { ...type.body, color: colors.inkSoft },
+    ringkasNilai: { ...type.body, fontWeight: "600", color: colors.ink },
+    stepper: { flexDirection: "row", alignItems: "center" },
+    stepTombol: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      borderWidth: 1,
+      borderColor: aksen,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    stepMati: { opacity: 0.3 },
+    stepTeks: { fontSize: 20, color: aksen, lineHeight: 22 },
+    durasiTeks: {
+      ...type.body,
+      fontWeight: "600",
+      color: colors.ink,
+      minWidth: 64,
+      textAlign: "center",
+    },
+    bilah: {
+      flexDirection: "row",
+      alignItems: "center",
+      paddingHorizontal: space.lg,
+      paddingTop: space.md,
+      backgroundColor: colors.surface,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+    },
+    bilahTotal: { flex: 1 },
+    bilahLabel: { ...type.caption, color: colors.inkSoft },
+    bilahNilai: { ...type.title, color: colors.ink, marginTop: 2 },
+    bilahTombol: { width: 150 },
+  });
+};

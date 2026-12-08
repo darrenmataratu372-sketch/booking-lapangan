@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -9,27 +9,20 @@ import {
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
 import { getErrorMessage } from "../utils/error";
 import { AuthStackParamList } from "../navigation/types";
 import Field from "../components/Field";
 import Button from "../components/Button";
-import { colors, space, type } from "../theme";
+import { space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
-function Lambang() {
-  return (
-    <View style={styles.lambang}>
-      <View style={styles.lapangan}>
-        <View style={styles.garisTengah} />
-        <View style={styles.lingkaran} />
-      </View>
-    </View>
-  );
-}
-
 export default function LoginScreen({ navigation }: Props) {
   const { login } = useAuth();
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => buatStyles(colors, isDark), [colors, isDark]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -56,7 +49,12 @@ export default function LoginScreen({ navigation }: Props) {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.kepala}>
-        <Lambang />
+        <View style={styles.lambang}>
+          <View style={styles.lapangan}>
+            <View style={styles.garisTengah} />
+            <View style={styles.lingkaran} />
+          </View>
+        </View>
         <Text style={styles.judul}>Booking Lapangan</Text>
         <Text style={styles.sub}>
           Pesan lapangan favoritmu tanpa antre dan tanpa telepon.
@@ -102,62 +100,66 @@ export default function LoginScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: colors.bg },
-  isi: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: space.xl,
-    paddingVertical: 48,
-  },
-  kepala: { marginBottom: space.xxl },
-  lambang: {
-    width: 60,
-    height: 60,
-    borderRadius: 16,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: space.xl,
-  },
-  lapangan: {
-    width: 36,
-    height: 28,
-    borderWidth: 1.5,
-    borderColor: colors.onPrimary,
-    borderRadius: 4,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  garisTengah: {
-    position: "absolute",
-    width: 1.5,
-    height: "100%",
-    backgroundColor: colors.onPrimary,
-  },
-  lingkaran: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: colors.onPrimary,
-    backgroundColor: colors.primary,
-  },
-  judul: { ...type.display, color: colors.ink },
-  sub: {
-    ...type.body,
-    color: colors.inkSoft,
-    marginTop: space.sm,
-    lineHeight: 22,
-  },
-  aksi: { marginTop: space.sm },
-  info: {
-    ...type.caption,
-    color: colors.inkSoft,
-    textAlign: "center",
-    marginTop: space.lg,
-  },
-  tautan: { marginTop: space.xl, alignItems: "center", padding: space.sm },
-  tautanTeks: { ...type.body, color: colors.inkSoft },
-  tautanTebal: { color: colors.primary, fontWeight: "700" },
-});
+const buatStyles = (colors: Palette, isDark: boolean) =>
+  StyleSheet.create({
+    layar: { flex: 1, backgroundColor: colors.bg },
+    isi: {
+      flexGrow: 1,
+      justifyContent: "center",
+      paddingHorizontal: space.xl,
+      paddingVertical: 48,
+    },
+    kepala: { marginBottom: space.xxl },
+    lambang: {
+      width: 60,
+      height: 60,
+      borderRadius: 16,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: space.xl,
+    },
+    lapangan: {
+      width: 36,
+      height: 28,
+      borderWidth: 1.5,
+      borderColor: colors.onPrimary,
+      borderRadius: 4,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    garisTengah: {
+      position: "absolute",
+      width: 1.5,
+      height: "100%",
+      backgroundColor: colors.onPrimary,
+    },
+    lingkaran: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      borderWidth: 1.5,
+      borderColor: colors.onPrimary,
+      backgroundColor: colors.primary,
+    },
+    judul: { ...type.display, color: colors.ink },
+    sub: {
+      ...type.body,
+      color: colors.inkSoft,
+      marginTop: space.sm,
+      lineHeight: 22,
+    },
+    aksi: { marginTop: space.sm },
+    info: {
+      ...type.caption,
+      color: colors.inkSoft,
+      textAlign: "center",
+      marginTop: space.lg,
+    },
+    tautan: { marginTop: space.xl, alignItems: "center", padding: space.sm },
+    tautanTeks: { ...type.body, color: colors.inkSoft },
+    tautanTebal: {
+      color: isDark ? colors.success : colors.primary,
+      fontWeight: "700",
+    },
+  });

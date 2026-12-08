@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -13,17 +13,23 @@ import { useFocusEffect } from "@react-navigation/native";
 import api from "../api/client";
 import StatusBadge from "../components/StatusBadge";
 import SmallButton from "../components/SmallButton";
+import { useTheme } from "../context/ThemeContext";
+import { Palette } from "../palette";
 import { Booking } from "../types";
 import { AppStackParamList } from "../navigation/types";
 import { getErrorMessage } from "../utils/error";
 import { rupiah, tampilTanggal } from "../utils/format";
-import { colors, radius, space, type } from "../theme";
+import { radius, space, type } from "../theme";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Riwayat">;
 
 const jam = (s: string) => parseInt(s.slice(0, 2), 10);
 
 export default function RiwayatScreen({ navigation }: Props) {
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => buatStyles(colors, isDark), [colors, isDark]);
+  const aksen = isDark ? colors.success : colors.primary;
+
   const [data, setData] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -112,7 +118,7 @@ export default function RiwayatScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.tengah}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={aksen} />
         <Text style={styles.info}>Menghubungkan ke server...</Text>
       </View>
     );
@@ -128,7 +134,7 @@ export default function RiwayatScreen({ navigation }: Props) {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          colors={[colors.primary]}
+          colors={[aksen]}
           progressBackgroundColor={colors.surface}
         />
       }
@@ -198,60 +204,70 @@ export default function RiwayatScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  layar: { flex: 1, backgroundColor: colors.bg },
-  tengah: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.bg,
-  },
-  info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
-  list: { padding: space.lg, paddingBottom: space.xxl },
-  kepala: { marginBottom: space.lg, marginTop: space.xs },
-  judul: { ...type.display, color: colors.ink },
-  sub: { ...type.body, color: colors.inkSoft, marginTop: space.xs },
-  kosongWrap: {
-    alignItems: "center",
-    marginTop: 72,
-    paddingHorizontal: space.xl,
-  },
-  kosongJudul: { ...type.title, color: colors.ink },
-  kosongSub: {
-    ...type.body,
-    color: colors.inkSoft,
-    textAlign: "center",
-    marginTop: space.sm,
-  },
-  kartu: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    marginBottom: space.md,
-  },
-  baris: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  nama: {
-    ...type.title,
-    fontSize: 17,
-    color: colors.ink,
-    flex: 1,
-    marginRight: space.md,
-  },
-  waktu: { ...type.body, color: colors.inkSoft, marginTop: space.sm },
-  catatan: { ...type.caption, color: colors.inkSoft, marginTop: space.sm },
-  garis: { height: 1, backgroundColor: colors.line, marginVertical: space.md },
-  bawah: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  totalLabel: { ...type.caption, color: colors.inkMuted },
-  total: { ...type.title, fontSize: 17, color: colors.primary, marginTop: 2 },
-  aksi: { flexDirection: "row", gap: space.sm },
-});
+const buatStyles = (colors: Palette, isDark: boolean) =>
+  StyleSheet.create({
+    layar: { flex: 1, backgroundColor: colors.bg },
+    tengah: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.bg,
+    },
+    info: { ...type.caption, color: colors.inkSoft, marginTop: space.md },
+    list: { padding: space.lg, paddingBottom: space.xxl },
+    kepala: { marginBottom: space.lg, marginTop: space.xs },
+    judul: { ...type.display, color: colors.ink },
+    sub: { ...type.body, color: colors.inkSoft, marginTop: space.xs },
+    kosongWrap: {
+      alignItems: "center",
+      marginTop: 72,
+      paddingHorizontal: space.xl,
+    },
+    kosongJudul: { ...type.title, color: colors.ink },
+    kosongSub: {
+      ...type.body,
+      color: colors.inkSoft,
+      textAlign: "center",
+      marginTop: space.sm,
+    },
+    kartu: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      padding: space.lg,
+      marginBottom: space.md,
+    },
+    baris: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    nama: {
+      ...type.title,
+      fontSize: 17,
+      color: colors.ink,
+      flex: 1,
+      marginRight: space.md,
+    },
+    waktu: { ...type.body, color: colors.inkSoft, marginTop: space.sm },
+    catatan: { ...type.caption, color: colors.inkSoft, marginTop: space.sm },
+    garis: {
+      height: 1,
+      backgroundColor: colors.line,
+      marginVertical: space.md,
+    },
+    bawah: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    totalLabel: { ...type.caption, color: colors.inkMuted },
+    total: {
+      ...type.title,
+      fontSize: 17,
+      color: isDark ? colors.success : colors.primary,
+      marginTop: 2,
+    },
+    aksi: { flexDirection: "row", gap: space.sm },
+  });
